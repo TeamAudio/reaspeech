@@ -18,10 +18,10 @@ on:
         required: false
         default: ''
 
+# The reascripts push and PR use REASCRIPTS_PUBLISH_TOKEN; this repo's own
+# token only needs to read the source.
 permissions:
   contents: read
-  pull-requests: write
-  issues: write
 
 jobs:
   reapack-publish:
@@ -52,62 +52,19 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Setup Ruby
-        uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: '3.2'
-
-      - name: Install reapack-index
-        run: |
-          gem install reapack-index
-
       - name: Build and stage ReaSpeech bundle
         run: |
           make -C reascripts/ReaSpeech build
           python3 scripts/publish_reapack.py reascripts/ReaSpeech/build/ReaSpeech.lua --reascripts-dir reapack-repo
 
-      - name: Create PR in reascripts
-        env:
-          TAG: ${{ github.event.inputs.tag || github.event.release.tag_name }}
-          GH_TOKEN: ${{ secrets.REASCRIPTS_PUBLISH_TOKEN }}
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          BRANCH="reapack/reaspeech/${TAG}-${GITHUB_RUN_ID}"
-
-          pushd reapack-repo >/dev/null
-
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git config user.name "github-actions[bot]"
-
-          git checkout -b "$BRANCH"
-          git add -A -- ReaSpeech/ReaSpeech.lua
-
-          if git diff --cached --quiet; then
-            echo "No changes staged; nothing to PR."
-            exit 0
-          fi
-
-          git commit -m "ReaPack: ReaSpeech ${TAG}"
-
-          # Update index.xml and let the indexer create its own commit (matches existing reascripts history).
-          # Note: some reapack-index versions don't accept symbolic revs like `HEAD` for --scan.
-          # Use the concrete SHA of the commit we just created.
-          SCAN_SHA="$(git rev-parse HEAD)"
-          reapack-index --commit --scan "${SCAN_SHA}"
-
-          git push origin "$BRANCH"
-
-          gh label create reapack --description "ReaPack publish" --color "0e8a16" --force
-          gh label create reaspeech --description "ReaSpeech" --color "1d76db" --force
-
-          gh pr create \
-            --title "ReaPack: ReaSpeech ${TAG}" \
-            --body "Automated ReaPack publish for ${TAG}." \
-            --base main \
-            --head "$BRANCH" \
-            --label reapack \
-            --label reaspeech
-
-          popd >/dev/null
+      # Commit, reapack-index, push, labels and the PR (with retries) live in
+      # the shared action, so every project publishes the same way.
+      - name: Publish to ReaPack
+        uses: TeamAudio/reascripts/.github/actions/reapack-publish@main
+        with:
+          token: ${{ secrets.REASCRIPTS_PUBLISH_TOKEN }}
+          tag: ${{ github.event.inputs.tag || github.event.release.tag_name }}
+          package-name: ReaSpeech
+          package-slug: reaspeech
+          paths: ReaSpeech/ReaSpeech.lua
+          reascripts-path: reapack-repo
