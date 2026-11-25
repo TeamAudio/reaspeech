@@ -34,6 +34,13 @@ main:=$(BUNDLE_INCLUDE)/main.lua
 
 bundle_contents:=$(headers) $(vendor) $(images) $(sources) $(version) $(main)
 
+REASPEECH_VERSION:=$(shell sed -n 's/.*VERSION = "\([^"]*\)"/\1/p' $(version))
+CHANGELOG=../../CHANGELOG.md
+CHANGELOG_SCRIPT=../../scripts/reapack_changelog.py
+
+# Don't leave a partial bundle behind when a recipe fails.
+.DELETE_ON_ERROR:
+
 all: lint test build
 
 lint: $(source)
@@ -49,9 +56,14 @@ test-noversion: $(source) $(tests)
 .PHONY: build
 build: $(BUNDLE_TARGET)
 
-$(BUNDLE_TARGET): $(bundle_contents)
+# The ReaPack @changelog comes from this version's CHANGELOG.md section, and
+# the build fails without one.
+$(BUNDLE_TARGET): $(bundle_contents) $(CHANGELOG) $(CHANGELOG_SCRIPT)
 	mkdir -p $(dir $(BUNDLE_TARGET))
-	cat $(bundle_contents) | sed 's/@REASPEECH_VERSION@/$(shell sed -n 's/.*VERSION = "\([^"]*\)"/\1/p' version.lua)/' > $(BUNDLE_TARGET)
+	cat $(bundle_contents) \
+		| sed 's/@REASPEECH_VERSION@/$(REASPEECH_VERSION)/' \
+		| $(PYTHON) $(CHANGELOG_SCRIPT) --version "$(REASPEECH_VERSION)" $(CHANGELOG) \
+		> $(BUNDLE_TARGET)
 
 .PHONY: publish
 publish: $(BUNDLE_TARGET)

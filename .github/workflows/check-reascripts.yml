@@ -29,3 +29,10 @@ jobs:
     - name: test
       run: |
         make lint test-noversion SHELL=/bin/bash
+
+    # Fails when version.lua names a version CHANGELOG.md has no section for,
+    # since the ReaPack @changelog is generated from it.
+    - name: build
+      run: |
+        python3 ../../scripts/test_reapack_changelog.py
+        make build
