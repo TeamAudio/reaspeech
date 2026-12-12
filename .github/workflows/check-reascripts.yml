@@ -1,6 +1,6 @@
 name: Lint & Test ReaScripts
 
-on: [push]
+on: [push, pull_request]
 
 jobs:
   test:
