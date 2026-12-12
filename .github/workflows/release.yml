@@ -82,4 +82,3 @@ jobs:
           manual_only: ${{ github.event.inputs.manual_only || 'false' }}
           publish_manual: ${{ github.event.inputs.publish_manual || 'true' }}
           service_token: ${{ secrets.PUBLISH_RELEASE_SERVICE_TOKEN }}
-          latest_release_url: ${{ vars.LATEST_RELEASE_URL || '' }}
