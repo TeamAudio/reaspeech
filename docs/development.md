@@ -26,6 +26,22 @@ make build
 images, application modules, version, and entry point into
 `build/ReaSpeech.lua`. The `build` directory is ignored by Git.
 
+The build also fills in the version and the ReaPack `@changelog` in the script
+header. The changelog is the list items from the `CHANGELOG.md` section for the
+version in `version.lua`. Headings and prose stay in `CHANGELOG.md`. The build
+fails if that section is missing. Don't edit `@changelog` in
+`source/include/header.lua` by hand.
+
+## Preparing a release
+
+1. Add a `[x.y.z] (YYYY-MM-DD)` section to `CHANGELOG.md` and set the same
+   version in `reascripts/ReaSpeech/version.lua`.
+2. Run `make build` in `reascripts/ReaSpeech` and check the `@changelog` lines
+   at the top of `build/ReaSpeech.lua`. That text is what ReaPack users see.
+3. Commit, push, and confirm the "Lint & Test ReaScripts" check passes. It runs
+   the same build, so a version bump without a changelog section fails here.
+4. Tag `vx.y.z` and publish the GitHub release as described below.
+
 ## Publishing
 
 Publishing a GitHub release builds `ReaSpeech.lua` from its tag and attaches it

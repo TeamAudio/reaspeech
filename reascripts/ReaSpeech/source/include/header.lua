@@ -3,9 +3,7 @@
 -- @author Tech Audio
 -- @link https://github.com/TeamAudio/reaspeech
 -- @changelog
---   Streaming transcription results: preview transcript while processing
---   Refreshed color scheme and transcript table layout
---   Simplified transcription form
+--   @REASPEECH_CHANGELOG@
 
 -- ReaSpeech is licensed under the GNU General Public License v3.0,
 -- except where otherwise specified.
