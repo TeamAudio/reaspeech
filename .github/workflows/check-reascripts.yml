@@ -1,6 +1,12 @@
 name: Lint & Test ReaScripts
 
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
 
 jobs:
   test:
@@ -14,7 +20,7 @@ jobs:
         working-directory: reascripts/ReaSpeech
 
     steps:
-    - uses: actions/checkout@master
+    - uses: actions/checkout@v6
 
     - uses: leafo/gh-actions-lua@v10
       with:
