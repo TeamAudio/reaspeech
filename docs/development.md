@@ -65,8 +65,7 @@ moving the tag. The website workflow supports rerunning corrected release notes.
 
 Configure `REASCRIPTS_PUBLISH_TOKEN` with permission to push branches and open
 PRs in `TeamAudio/reascripts`, and `PUBLISH_RELEASE_SERVICE_TOKEN` for the website
-publishing action. The optional `LATEST_RELEASE_URL` repository variable overrides
-the website's release link. Merge the generated PRs after reviewing them.
+publishing action. Merge the generated PRs after reviewing them.
 
 ### Local publishing
 
